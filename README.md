@@ -27,6 +27,54 @@ It is written for **Linux only**. For Windows, see [speedfan](http://www.almico.
 ### Fedora
 `sudo dnf install lm_sensors polkit python3 python3-pyqt6`
 
+### Nix (flakes)
+```bash
+# Run directly
+nix run .#
+
+# Install into user profile (desktop entry + icon included)
+nix profile install .#
+
+# Development shell
+nix develop
+python src/main.py
+```
+
+The flake provides runtime dependencies used by the app:
+- `python3` + `PyQt6`
+- `lm_sensors` (`sensors` command)
+- `polkit` (`pkexec`)
+- `xdg-utils` (`xdg-open`)
+
+#### NixOS note (`thinkpad_acpi`)
+
+On NixOS, you still need to enable ThinkPad fan control in the kernel module.
+Add this to your NixOS configuration:
+
+```nix
+{
+  boot.kernelModules = [ "thinkpad_acpi" ];
+  boot.extraModprobeConfig = ''
+    options thinkpad_acpi fan_control=1
+  '';
+}
+```
+
+Then run:
+
+```bash
+sudo nixos-rebuild switch
+sudo reboot
+```
+
+After reboot, verify:
+
+```bash
+cat /proc/acpi/ibm/fan
+```
+
+If `/proc/acpi/ibm/fan` is missing, your kernel/model may not support manual fan control via `thinkpad_acpi`.
+
 ## Install
 
 ### Arch / Manjaro
